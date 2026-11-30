@@ -31,6 +31,7 @@ type RBACRoleModel struct {
 	ID          types.String `tfsdk:"id"`
 	Name        types.String `tfsdk:"name"`
 	Description types.String `tfsdk:"description"`
+	Source      types.String `tfsdk:"source"`
 	CreatedAt   types.String `tfsdk:"created_at"`
 	UpdatedAt   types.String `tfsdk:"updated_at"`
 }
@@ -62,6 +63,10 @@ func (d *RBACRolesDataSource) Schema(_ context.Context, _ datasource.SchemaReque
 						},
 						"description": schema.StringAttribute{
 							MarkdownDescription: "Human-readable description of the RBAC role.",
+							Computed:            true,
+						},
+						"source": schema.StringAttribute{
+							MarkdownDescription: "Whether the role is built in or custom (`built_in` or `custom`). Anthropic may add more values, so do not treat every role that is not `built_in` as custom.",
 							Computed:            true,
 						},
 						"created_at": schema.StringAttribute{
@@ -109,6 +114,7 @@ func (d *RBACRolesDataSource) Read(ctx context.Context, _ datasource.ReadRequest
 		item := RBACRoleModel{
 			ID:        types.StringValue(role.ID),
 			Name:      types.StringValue(role.DisplayName),
+			Source:    types.StringValue(role.Source.Type),
 			CreatedAt: types.StringValue(role.CreatedAt),
 			UpdatedAt: types.StringValue(role.UpdatedAt),
 		}

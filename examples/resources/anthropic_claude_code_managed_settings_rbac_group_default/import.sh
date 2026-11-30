@@ -1,0 +1,2 @@
+# The default managed settings singleton always imports with this fixed ID.
+terraform import anthropic_claude_code_managed_settings_rbac_group_default.this claude_code_managed_settings_rbac_group_default

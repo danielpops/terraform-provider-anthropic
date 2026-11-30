@@ -24,6 +24,7 @@ type claudeTagMockState struct {
 	nextID     int
 	// channelDeletes counts DELETE calls on a channel, which the provider must never send.
 	channelDeletes int
+	bundleUpdates  int
 }
 
 func claudeTagState(m *mockAnthropicServer) *claudeTagMockState {
@@ -95,6 +96,28 @@ func (st *claudeTagMockState) handleBundles(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	if len(sub) == 1 && r.Method == http.MethodGet {
+		writeJSON(w, http.StatusOK, b)
+		return
+	}
+	if len(sub) == 1 && r.Method == http.MethodPost {
+		var body map[string]json.RawMessage
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		for k, v := range body {
+			if k != "instructions" {
+				writeAPIError(w, http.StatusBadRequest, "invalid_request_error", "unknown field "+k)
+				return
+			}
+			var p *string
+			_ = json.Unmarshal(v, &p)
+			b.Instructions = nil
+			if p != nil && strings.TrimSpace(*p) != "" {
+				trimmed := strings.TrimSpace(*p)
+				b.Instructions = &trimmed
+			}
+		}
+		b.UpdatedAt = "2026-10-03T00:00:00Z"
+		st.bundles[b.ID] = b
+		st.bundleUpdates++
 		writeJSON(w, http.StatusOK, b)
 		return
 	}

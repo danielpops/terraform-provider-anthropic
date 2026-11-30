@@ -28,4 +28,5 @@ Read-Only:
 - `description` (String) Human-readable description of the RBAC role.
 - `id` (String) Unique identifier of the RBAC role.
 - `name` (String) Name of the RBAC role.
+- `source` (String) Whether the role is built in or custom (`built_in` or `custom`). Anthropic may add more values, so do not treat every role that is not `built_in` as custom.
 - `updated_at` (String) RFC 3339 timestamp when the role was last updated.

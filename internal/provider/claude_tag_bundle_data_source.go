@@ -27,11 +27,12 @@ type ClaudeTagBundleDataSource struct{ client *client.Client }
 type ClaudeTagBundlesDataSource struct{ client *client.Client }
 
 type ClaudeTagBundleModel struct {
-	ID          types.String `tfsdk:"id"`
-	DisplayName types.String `tfsdk:"display_name"`
-	Description types.String `tfsdk:"description"`
-	CreatedAt   types.String `tfsdk:"created_at"`
-	UpdatedAt   types.String `tfsdk:"updated_at"`
+	ID           types.String `tfsdk:"id"`
+	DisplayName  types.String `tfsdk:"display_name"`
+	Description  types.String `tfsdk:"description"`
+	Instructions types.String `tfsdk:"instructions"`
+	CreatedAt    types.String `tfsdk:"created_at"`
+	UpdatedAt    types.String `tfsdk:"updated_at"`
 }
 
 type ClaudeTagBundlesModel struct {
@@ -43,6 +44,7 @@ func claudeTagBundleAttrs() map[string]schema.Attribute {
 		"id":           schema.StringAttribute{MarkdownDescription: "Bundle identifier (`capp_...`).", Computed: true},
 		"display_name": schema.StringAttribute{MarkdownDescription: "Bundle name.", Computed: true},
 		"description":  schema.StringAttribute{MarkdownDescription: "What the Bundle is for. Null when it has none.", Computed: true},
+		"instructions": schema.StringAttribute{MarkdownDescription: claudeTagBundleInstructionsDesc, Computed: true},
 		"created_at":   schema.StringAttribute{MarkdownDescription: "RFC 3339 timestamp when the Bundle was created.", Computed: true},
 		"updated_at":   schema.StringAttribute{MarkdownDescription: "RFC 3339 timestamp of the last change to the Bundle.", Computed: true},
 	}
@@ -50,11 +52,12 @@ func claudeTagBundleAttrs() map[string]schema.Attribute {
 
 func mapClaudeTagBundle(b client.ClaudeTagBundle) ClaudeTagBundleModel {
 	return ClaudeTagBundleModel{
-		ID:          types.StringValue(b.ID),
-		DisplayName: types.StringValue(b.DisplayName),
-		Description: types.StringPointerValue(b.Description),
-		CreatedAt:   types.StringValue(b.CreatedAt),
-		UpdatedAt:   types.StringValue(b.UpdatedAt),
+		ID:           types.StringValue(b.ID),
+		DisplayName:  types.StringValue(b.DisplayName),
+		Description:  types.StringPointerValue(b.Description),
+		Instructions: types.StringPointerValue(b.Instructions),
+		CreatedAt:    types.StringValue(b.CreatedAt),
+		UpdatedAt:    types.StringValue(b.UpdatedAt),
 	}
 }
 
@@ -72,8 +75,11 @@ func configureClaudeTagDataSource(req datasource.ConfigureRequest, resp *datasou
 	return c
 }
 
-const claudeTagBundleDSNote = "Bundles are created and edited in claude.ai. The API is read-only for them. " +
-	"What a Bundle grants (connectors, repositories, credentials) is never returned."
+const (
+	claudeTagBundleDSNote = "Bundles are created and edited in claude.ai. The API can only change a Bundle's instructions, " +
+		"which the `anthropic_claude_tag_bundle` resource manages. What a Bundle grants (connectors, repositories, credentials) is never returned."
+	claudeTagBundleInstructionsDesc = "Instructions for Claude, added to the instructions of every session that can use the Bundle. Null when it has none."
+)
 
 func (d *ClaudeTagBundleDataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
 	resp.TypeName = req.ProviderTypeName + "_claude_tag_bundle"

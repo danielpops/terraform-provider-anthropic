@@ -77,7 +77,8 @@ func (r *WebhookResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				ElementType: types.StringType,
 				Required:    true,
 				MarkdownDescription: "Event types delivered to the endpoint, for example `user_profile.enforcement_action_opened`, " +
-					"`user_profile.enforcement_action_resolved` or `user_profile.program_status_updated`.",
+					"`user_profile.enforcement_action_resolved`, `user_profile.program_status_updated`, `external_key.failed`, " +
+					"`external_key.recovered`, `external_storage.failed` or `external_storage.recovered`.",
 				Validators: []validator.Set{setvalidator.SizeAtLeast(1)},
 			},
 			"name": schema.StringAttribute{

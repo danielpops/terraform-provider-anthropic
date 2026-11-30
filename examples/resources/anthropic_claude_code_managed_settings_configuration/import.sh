@@ -1,0 +1,2 @@
+# The managed settings configuration singleton always imports with this fixed ID.
+terraform import anthropic_claude_code_managed_settings_configuration.this claude_code_managed_settings_configuration

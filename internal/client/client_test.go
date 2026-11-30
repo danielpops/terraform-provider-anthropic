@@ -549,3 +549,16 @@ func TestRejectedTokenExchangeIsNotRetried(t *testing.T) {
 		t.Fatalf("API called %d times without a token", n)
 	}
 }
+
+func TestErrorCodeIsReadFromDetails(t *testing.T) {
+	t.Parallel()
+	err := ParseAPIError(http.StatusNotFound, nil, []byte(`{"type":"error","error":{"type":"not_found_error","message":"no settings","details":{"error_code":"rbac_group_managed_settings_not_found"}}}`))
+	if err.Code != ErrorCodeRBACGroupManagedSettingsNotFound {
+		t.Fatalf("Code = %q", err.Code)
+	}
+	// details with another shape keeps the message and has no code.
+	err = ParseAPIError(http.StatusBadRequest, nil, []byte(`{"type":"error","error":{"type":"invalid_request_error","message":"bad field","details":"text"}}`))
+	if err.Message != "bad field" || err.Code != "" {
+		t.Fatalf("Message = %q, Code = %q", err.Message, err.Code)
+	}
+}

@@ -3,12 +3,12 @@
 page_title: "anthropic_claude_tag_bundle Data Source - anthropic"
 subcategory: ""
 description: |-
-  Experimental. Fetches one Claude Tag (Claude in Slack) Bundle (/v1/organizations/claude_tag/bundles/{bundle_id}). Bundles are created and edited in claude.ai. The API is read-only for them. What a Bundle grants (connectors, repositories, credentials) is never returned.
+  Experimental. Fetches one Claude Tag (Claude in Slack) Bundle (/v1/organizations/claude_tag/bundles/{bundle_id}). Bundles are created and edited in claude.ai. The API can only change a Bundle's instructions, which the anthropic_claude_tag_bundle resource manages. What a Bundle grants (connectors, repositories, credentials) is never returned.
 ---
 
 # anthropic_claude_tag_bundle (Data Source)
 
-Experimental. Fetches one Claude Tag (Claude in Slack) Bundle (`/v1/organizations/claude_tag/bundles/{bundle_id}`). Bundles are created and edited in claude.ai. The API is read-only for them. What a Bundle grants (connectors, repositories, credentials) is never returned.
+Experimental. Fetches one Claude Tag (Claude in Slack) Bundle (`/v1/organizations/claude_tag/bundles/{bundle_id}`). Bundles are created and edited in claude.ai. The API can only change a Bundle's instructions, which the `anthropic_claude_tag_bundle` resource manages. What a Bundle grants (connectors, repositories, credentials) is never returned.
 
 ## Example Usage
 
@@ -30,4 +30,5 @@ data "anthropic_claude_tag_bundle" "example" {
 - `created_at` (String) RFC 3339 timestamp when the Bundle was created.
 - `description` (String) What the Bundle is for. Null when it has none.
 - `display_name` (String) Bundle name.
+- `instructions` (String) Instructions for Claude, added to the instructions of every session that can use the Bundle. Null when it has none.
 - `updated_at` (String) RFC 3339 timestamp of the last change to the Bundle.

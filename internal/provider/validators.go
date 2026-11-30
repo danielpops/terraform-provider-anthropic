@@ -19,6 +19,8 @@ var (
 	slugPattern        = regexp.MustCompile(`^[a-z0-9-]+$`)
 	centsAmountPattern = regexp.MustCompile(`^\d+$`)
 	httpsURLPattern    = regexp.MustCompile(`^https://[^/\s]+(/\S*)?$`)
+
+	googleProjectNumberPattern = regexp.MustCompile(`^[0-9]+$`)
 )
 
 // idValidator ensures resource and data-source identifiers contain only safe characters
@@ -28,6 +30,10 @@ func idValidator() validator.String {
 		resourceIDPattern,
 		"must contain only alphanumeric characters, underscores, or hyphens",
 	)
+}
+
+func googleProjectNumberValidator() validator.String {
+	return stringvalidator.RegexMatches(googleProjectNumberPattern, "must be a Google Cloud project number in decimal digits")
 }
 
 // slugValidator ensures service account, federation issuer, and federation rule names

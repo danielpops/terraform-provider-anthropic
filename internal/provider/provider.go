@@ -315,6 +315,13 @@ func (p *AnthropicProvider) Resources(_ context.Context) []func() resource.Resou
 		NewClaudeTagBundleTargetResource,
 		NewClaudeTagSlackChannelResource,
 		NewWorkspaceRateLimitResource,
+		NewClaudeTagBundleResource,
+		NewGoogleProjectDataControlsResource,
+		NewUserProfileGoogleDataControlsResource,
+		NewExternalStorageResource,
+		NewClaudeCodeManagedSettingsConfigurationResource,
+		NewClaudeCodeManagedSettingsRBACGroupDefaultResource,
+		NewClaudeCodeManagedSettingsRBACGroupResource,
 	}
 }
 
@@ -363,5 +370,7 @@ func (p *AnthropicProvider) DataSources(_ context.Context) []func() datasource.D
 		NewEffectiveSpendLimitsDataSource,
 		NewRateLimitsDataSource,
 		NewSpendLimitIncreaseRequestsDataSource,
+		NewExternalStorageDataSource,
+		NewExternalStoragesDataSource,
 	}
 }

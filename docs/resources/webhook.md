@@ -35,7 +35,7 @@ output "webhook_signing_secret" {
 
 ### Required
 
-- `enabled_events` (Set of String) Event types delivered to the endpoint, for example `user_profile.enforcement_action_opened`, `user_profile.enforcement_action_resolved` or `user_profile.program_status_updated`.
+- `enabled_events` (Set of String) Event types delivered to the endpoint, for example `user_profile.enforcement_action_opened`, `user_profile.enforcement_action_resolved`, `user_profile.program_status_updated`, `external_key.failed`, `external_key.recovered`, `external_storage.failed` or `external_storage.recovered`.
 - `url` (String) HTTPS URL that deliveries are sent to.
 
 ### Optional

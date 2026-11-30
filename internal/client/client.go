@@ -278,14 +278,16 @@ func (c *Client) requireWIFCapableAuth(endpointDesc string) error {
 	return nil
 }
 
-// Path safely constructs an "/v1/organizations/..." URL path by validating that every
-// segment is non-empty and escaping each segment with url.PathEscape.
-// It also rejects "." and ".." path traversal segments explicitly.
+// Path safely constructs an "/v1/organizations/..." URL path. See joinPath.
 func Path(segments ...string) (string, error) {
-	if len(segments) == 0 {
-		return "/v1/organizations", nil
-	}
-	escaped := make([]string, 0, len(segments))
+	return joinPath("/v1/organizations", segments...)
+}
+
+// joinPath appends segments to prefix, validating that every segment is non-empty and
+// escaping each with url.PathEscape. It rejects "." and ".." and separator characters.
+func joinPath(prefix string, segments ...string) (string, error) {
+	escaped := make([]string, 0, len(segments)+1)
+	escaped = append(escaped, prefix)
 	for i, seg := range segments {
 		if seg == "" {
 			return "", fmt.Errorf("URL path segment %d cannot be empty", i)
@@ -295,7 +297,7 @@ func Path(segments ...string) (string, error) {
 		}
 		escaped = append(escaped, url.PathEscape(seg))
 	}
-	return "/v1/organizations/" + strings.Join(escaped, "/"), nil
+	return strings.Join(escaped, "/"), nil
 }
 
 func isLoopbackHost(host string) bool {

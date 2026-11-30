@@ -51,7 +51,7 @@ func (d *RBACRolePermissionsDataSource) Schema(_ context.Context, _ datasource.S
 	}
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "Lists the permissions a Claude Enterprise RBAC role grants (`/v1/organizations/rbac_roles/{id}/permissions`). " +
-			"Roles are defined by Anthropic and are read-only through the API. " +
+			"Roles are read-only through the API. " +
 			"A `capability_access_all` or `capability_access_all_ga` action is a blanket grant that covers many product features.",
 		Attributes: map[string]schema.Attribute{
 			"role_id": schema.StringAttribute{

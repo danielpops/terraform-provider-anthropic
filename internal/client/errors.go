@@ -17,15 +17,18 @@ type APIError struct {
 	StatusCode int
 	Type       string
 	Message    string
-	RequestID  string
+	// Code is error.details.error_code, a stable code naming the cause.
+	Code      string
+	RequestID string
 }
 
 type errorEnvelope struct {
 	Type      string `json:"type"`
 	RequestID string `json:"request_id"`
 	Error     struct {
-		Type    string `json:"type"`
-		Message string `json:"message"`
+		Type    string          `json:"type"`
+		Message string          `json:"message"`
+		Details json.RawMessage `json:"details"`
 	} `json:"error"`
 }
 
@@ -66,6 +69,13 @@ func ParseAPIError(statusCode int, headers http.Header, body []byte) *APIError {
 	if err := json.Unmarshal(body, &env); err == nil && (env.Error.Message != "" || env.Error.Type != "") {
 		apiErr.Type = env.Error.Type
 		apiErr.Message = env.Error.Message
+		// details has no fixed shape, so error_code is read only when it is there.
+		var details struct {
+			ErrorCode string `json:"error_code"`
+		}
+		if json.Unmarshal(env.Error.Details, &details) == nil {
+			apiErr.Code = details.ErrorCode
+		}
 		if env.RequestID != "" {
 			apiErr.RequestID = env.RequestID
 		}
@@ -90,6 +100,15 @@ func StatusCode(err error) int {
 // IsNotFound reports whether err represents an HTTP 404 Not Found response.
 func IsNotFound(err error) bool {
 	return StatusCode(err) == http.StatusNotFound
+}
+
+// ErrorCode extracts the API error code from err if it wraps an *APIError, or returns "".
+func ErrorCode(err error) string {
+	var apiErr *APIError
+	if errors.As(err, &apiErr) {
+		return apiErr.Code
+	}
+	return ""
 }
 
 // IsBadRequest reports whether err represents an HTTP 400 Bad Request response.

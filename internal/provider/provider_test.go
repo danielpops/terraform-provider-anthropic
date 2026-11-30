@@ -124,6 +124,7 @@ func newMockAnthropicServer(t *testing.T) *mockAnthropicServer {
 				CreatedAt:   "2026-01-01T00:00:00Z",
 				UpdatedAt:   "2026-01-01T00:00:00Z",
 				Type:        "rbac_role",
+				Source:      client.RBACRoleSource{Type: "built_in"},
 			},
 			{
 				ID:          "role_member",
@@ -132,6 +133,7 @@ func newMockAnthropicServer(t *testing.T) *mockAnthropicServer {
 				CreatedAt:   "2026-01-01T00:00:00Z",
 				UpdatedAt:   "2026-01-01T00:00:00Z",
 				Type:        "rbac_role",
+				Source:      client.RBACRoleSource{Type: "custom"},
 			},
 		},
 		rbacGroups: map[string]client.RBACGroup{
@@ -1239,6 +1241,8 @@ resource "anthropic_spend_limit" "alice_cap" {
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("data.anthropic_rbac_roles.all", "roles.#", "2"),
 					resource.TestCheckResourceAttr("data.anthropic_rbac_roles.all", "roles.0.name", "Admin"),
+					resource.TestCheckResourceAttr("data.anthropic_rbac_roles.all", "roles.0.source", "built_in"),
+					resource.TestCheckResourceAttr("data.anthropic_rbac_roles.all", "roles.1.source", "custom"),
 					resource.TestCheckResourceAttr("anthropic_rbac_group.security", "name", "Security-Team"),
 					resource.TestCheckResourceAttr("anthropic_rbac_group.security", "source_type", "api"),
 					resource.TestCheckResourceAttr("anthropic_rbac_group.security", "role_ids.#", "0"),

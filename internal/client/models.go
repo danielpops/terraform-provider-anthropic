@@ -248,12 +248,18 @@ type AddRBACGroupMemberRequest struct {
 
 // RBACRole represents a Claude Enterprise role from GET /v1/organizations/rbac_roles.
 type RBACRole struct {
-	ID          string  `json:"id"`
-	DisplayName string  `json:"display_name"`
-	Description *string `json:"description"`
-	CreatedAt   string  `json:"created_at"`
-	UpdatedAt   string  `json:"updated_at"`
-	Type        string  `json:"type"`
+	ID          string         `json:"id"`
+	DisplayName string         `json:"display_name"`
+	Description *string        `json:"description"`
+	CreatedAt   string         `json:"created_at"`
+	UpdatedAt   string         `json:"updated_at"`
+	Type        string         `json:"type"`
+	Source      RBACRoleSource `json:"source"`
+}
+
+// RBACRoleSource is {"type": "built_in"|"custom"}. Anthropic may add more types.
+type RBACRoleSource struct {
+	Type string `json:"type"`
 }
 
 // SpendLimitScope identifies the target of a spend limit: user, workspace, or organization

@@ -3,12 +3,12 @@
 page_title: "anthropic_claude_tag_bundles Data Source - anthropic"
 subcategory: ""
 description: |-
-  Experimental. Lists the organization's Claude Tag (Claude in Slack) Bundles (/v1/organizations/claude_tag/bundles). Bundles are created and edited in claude.ai. The API is read-only for them. What a Bundle grants (connectors, repositories, credentials) is never returned.
+  Experimental. Lists the organization's Claude Tag (Claude in Slack) Bundles (/v1/organizations/claude_tag/bundles). Bundles are created and edited in claude.ai. The API can only change a Bundle's instructions, which the anthropic_claude_tag_bundle resource manages. What a Bundle grants (connectors, repositories, credentials) is never returned.
 ---
 
 # anthropic_claude_tag_bundles (Data Source)
 
-Experimental. Lists the organization's Claude Tag (Claude in Slack) Bundles (`/v1/organizations/claude_tag/bundles`). Bundles are created and edited in claude.ai. The API is read-only for them. What a Bundle grants (connectors, repositories, credentials) is never returned.
+Experimental. Lists the organization's Claude Tag (Claude in Slack) Bundles (`/v1/organizations/claude_tag/bundles`). Bundles are created and edited in claude.ai. The API can only change a Bundle's instructions, which the `anthropic_claude_tag_bundle` resource manages. What a Bundle grants (connectors, repositories, credentials) is never returned.
 
 ## Example Usage
 
@@ -32,4 +32,5 @@ Read-Only:
 - `description` (String) What the Bundle is for. Null when it has none.
 - `display_name` (String) Bundle name.
 - `id` (String) Bundle identifier (`capp_...`).
+- `instructions` (String) Instructions for Claude, added to the instructions of every session that can use the Bundle. Null when it has none.
 - `updated_at` (String) RFC 3339 timestamp of the last change to the Bundle.

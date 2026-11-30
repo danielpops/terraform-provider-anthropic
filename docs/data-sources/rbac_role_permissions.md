@@ -3,12 +3,12 @@
 page_title: "anthropic_rbac_role_permissions Data Source - anthropic"
 subcategory: ""
 description: |-
-  Lists the permissions a Claude Enterprise RBAC role grants (/v1/organizations/rbac_roles/{id}/permissions). Roles are defined by Anthropic and are read-only through the API. A capability_access_all or capability_access_all_ga action is a blanket grant that covers many product features.
+  Lists the permissions a Claude Enterprise RBAC role grants (/v1/organizations/rbac_roles/{id}/permissions). Roles are read-only through the API. A capability_access_all or capability_access_all_ga action is a blanket grant that covers many product features.
 ---
 
 # anthropic_rbac_role_permissions (Data Source)
 
-Lists the permissions a Claude Enterprise RBAC role grants (`/v1/organizations/rbac_roles/{id}/permissions`). Roles are defined by Anthropic and are read-only through the API. A `capability_access_all` or `capability_access_all_ga` action is a blanket grant that covers many product features.
+Lists the permissions a Claude Enterprise RBAC role grants (`/v1/organizations/rbac_roles/{id}/permissions`). Roles are read-only through the API. A `capability_access_all` or `capability_access_all_ga` action is a blanket grant that covers many product features.
 
 ## Example Usage
 

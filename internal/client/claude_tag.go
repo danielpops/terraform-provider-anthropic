@@ -18,12 +18,18 @@ const (
 
 // ClaudeTagBundle is a named set of access created and edited in claude.ai.
 type ClaudeTagBundle struct {
-	ID          string  `json:"id"`
-	DisplayName string  `json:"display_name"`
-	Description *string `json:"description"`
-	CreatedAt   string  `json:"created_at"`
-	UpdatedAt   string  `json:"updated_at"`
-	Type        string  `json:"type"`
+	ID           string  `json:"id"`
+	DisplayName  string  `json:"display_name"`
+	Description  *string `json:"description"`
+	Instructions *string `json:"instructions"`
+	CreatedAt    string  `json:"created_at"`
+	UpdatedAt    string  `json:"updated_at"`
+	Type         string  `json:"type"`
+}
+
+// UpdateClaudeTagBundleRequest is the body for POST /claude_tag/bundles/{id}. Null instructions clears them.
+type UpdateClaudeTagBundleRequest struct {
+	Instructions *string `json:"instructions"`
 }
 
 // ClaudeTagBundleTarget is one Bundle attached to one Slack channel or workspace.
@@ -104,6 +110,19 @@ func (c *Client) GetClaudeTagBundle(ctx context.Context, bundleID string) (*Clau
 	}
 	var b ClaudeTagBundle
 	if err := c.Do(ctx, http.MethodGet, p, nil, &b, WithBeta(BetaClaudeTag)); err != nil {
+		return nil, err
+	}
+	return &b, nil
+}
+
+// UpdateClaudeTagBundle changes a Bundle's instructions (POST /v1/organizations/claude_tag/bundles/{id}).
+func (c *Client) UpdateClaudeTagBundle(ctx context.Context, bundleID string, req UpdateClaudeTagBundleRequest) (*ClaudeTagBundle, error) {
+	p, err := Path("claude_tag", "bundles", bundleID)
+	if err != nil {
+		return nil, err
+	}
+	var b ClaudeTagBundle
+	if err := c.Do(ctx, http.MethodPost, p, req, &b, WithBeta(BetaClaudeTag)); err != nil {
 		return nil, err
 	}
 	return &b, nil
