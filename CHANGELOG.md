@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.0](https://github.com/mozilla/terraform-provider-anthropic/compare/v0.3.0...v0.4.0) (2026-11-30)
+
+
+### Features
+
+* bump anthropic-sdk-go to v2.15.0 and add the new Admin API resources ([#23](https://github.com/mozilla/terraform-provider-anthropic/issues/23)) ([20916d0](https://github.com/mozilla/terraform-provider-anthropic/commit/20916d01b42920baeaf5a6a051214029f53e4496))
+
+
+### Bug Fixes
+
+* bump go.opentelemetry.io/otel to v1.47.0 for GO-2026-6974 ([#21](https://github.com/mozilla/terraform-provider-anthropic/issues/21)) ([2c48de5](https://github.com/mozilla/terraform-provider-anthropic/commit/2c48de5519164922a1ba3bf36855e559f855e245))
+
 ## [0.3.0](https://github.com/mozilla/terraform-provider-anthropic/compare/v0.2.2...v0.3.0) (2026-11-24)
 
 
