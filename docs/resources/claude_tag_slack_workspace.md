@@ -5,7 +5,8 @@ subcategory: ""
 description: |-
   Experimental. Manages the settings of a Slack workspace connected to Claude Tag (Claude in Slack) (/v1/organizations/claude_tag/slack_workspaces). Workspaces are connected in claude.ai, so create adopts an existing one. Settings left unset are cleared so they are inherited, and a cleared setting cannot be restored.
   enabled is required: clearing a stored false would turn Claude on in every channel of the workspace that does not store its own value. A workspace connected in claude.ai stores enabled = false until Claude Tag is launched there. Import the workspace and run a plan first to see what it stores.
-  Destroy only removes the workspace from Terraform state. Its settings stay as they are.
+  The API cannot disconnect a workspace, so destroy turns Claude off in it (enabled = false) and leaves its other settings as they are. Channels that store their own enabled = true keep Claude on. Set disable_on_destroy = false to only remove the workspace from Terraform state.
+  ~> Removing this resource from the configuration turns Claude off in the workspace. To stop managing a workspace without changing it, first apply disable_on_destroy = false, or use a removed block with destroy = false. When renaming the resource, use a moved block.
 ---
 
 # anthropic_claude_tag_slack_workspace (Resource)
@@ -14,7 +15,9 @@ Experimental. Manages the settings of a Slack workspace connected to Claude Tag 
 
 `enabled` is required: clearing a stored `false` would turn Claude on in every channel of the workspace that does not store its own value. A workspace connected in claude.ai stores `enabled = false` until Claude Tag is launched there. Import the workspace and run a plan first to see what it stores.
 
-Destroy only removes the workspace from Terraform state. Its settings stay as they are.
+The API cannot disconnect a workspace, so destroy turns Claude off in it (`enabled = false`) and leaves its other settings as they are. Channels that store their own `enabled = true` keep Claude on. Set `disable_on_destroy = false` to only remove the workspace from Terraform state.
+
+~> **Removing this resource from the configuration turns Claude off in the workspace.** To stop managing a workspace without changing it, first apply `disable_on_destroy = false`, or use a `removed` block with `destroy = false`. When renaming the resource, use a `moved` block.
 
 ## Example Usage
 
@@ -44,6 +47,7 @@ resource "anthropic_claude_tag_slack_workspace" "example" {
 
 ### Optional
 
+- `disable_on_destroy` (Boolean) Whether destroy turns Claude off in the workspace (`enabled = false`) before removing it from Terraform state. When `false`, destroy only removes it from state and changes nothing. Defaults to `true`.
 - `environment_id` (String) Environment Claude's sessions run in (`env_...`) or a self-hosted runner pool (`ccpool_...`). Null means not stored here (inherited).
 - `guest_policy` (String) What Claude does in a channel while a Slack guest is in it: `allow`, `restrict`, or `channel_only`. Null means not stored here (inherited). Clearing `restrict` can let Claude answer in channels with guests in them.
 - `instructions` (String) Instructions for Claude, up to 8,192 characters. Instructions add up across settings levels, broadest first. Null means none stored here.

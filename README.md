@@ -78,7 +78,7 @@ Every other issuer, service account and rule can then be managed in code. The bo
 | Enterprise | Plugin installation settings | Yes | No | Beta. Per plugin, for the organization or a group. |
 | Enterprise | Plugins, versions, shares | Read only | No | Beta. Plugins are created by uploading files. |
 | Enterprise | Claude in Slack channels | Yes | No | Experimental. Destroy only removes the channel from state and keeps its Claude history. |
-| Enterprise | Claude in Slack workspaces | Settings | No | Experimental. Workspaces are connected in claude.ai; `enabled` is required. Destroy only removes the workspace from state. |
+| Enterprise | Claude in Slack workspaces | Settings | No | Experimental. Workspaces are connected in claude.ai; `enabled` is required. Destroy turns Claude off unless `disable_on_destroy = false`. |
 | Enterprise | Claude in Slack bundle targets | Yes | No | Experimental. Bundles are read-only and set up in claude.ai. |
 | Org | Compliance API setting | Yes | No | One per org. Destroy only removes it from state, since the API has no reset. |
 | Org | Customer-managed encryption keys | Yes | No | AWS, GCP and Azure key references. Key IDs in ARN form are not supported yet. |

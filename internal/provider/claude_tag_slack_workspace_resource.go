@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
@@ -37,8 +38,9 @@ type ClaudeTagSlackWorkspaceResourceModel struct {
 	ID               types.String `tfsdk:"id"`
 	SlackWorkspaceID types.String `tfsdk:"slack_workspace_id"`
 	ClaudeTagSettingsModel
-	CreatedAt types.String `tfsdk:"created_at"`
-	UpdatedAt types.String `tfsdk:"updated_at"`
+	DisableOnDestroy types.Bool   `tfsdk:"disable_on_destroy"`
+	CreatedAt        types.String `tfsdk:"created_at"`
+	UpdatedAt        types.String `tfsdk:"updated_at"`
 }
 
 func (r *ClaudeTagSlackWorkspaceResource) Metadata(_ context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
@@ -54,7 +56,12 @@ func (r *ClaudeTagSlackWorkspaceResource) Schema(_ context.Context, _ resource.S
 			"`enabled` is required: clearing a stored `false` would turn Claude on in every channel of the workspace that " +
 			"does not store its own value. A workspace connected in claude.ai stores `enabled = false` until Claude Tag is " +
 			"launched there. Import the workspace and run a plan first to see what it stores.\n\n" +
-			"Destroy only removes the workspace from Terraform state. Its settings stay as they are.",
+			"The API cannot disconnect a workspace, so destroy turns Claude off in it (`enabled = false`) and leaves " +
+			"its other settings as they are. Channels that store their own `enabled = true` keep Claude on. " +
+			"Set `disable_on_destroy = false` to only remove the workspace from Terraform state.\n\n" +
+			"~> **Removing this resource from the configuration turns Claude off in the workspace.** To stop managing " +
+			"a workspace without changing it, first apply `disable_on_destroy = false`, or use a `removed` block with " +
+			"`destroy = false`. When renaming the resource, use a `moved` block.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				MarkdownDescription: "Claude Tag workspace identifier (`slws_...`).",
@@ -91,6 +98,13 @@ func (r *ClaudeTagSlackWorkspaceResource) Schema(_ context.Context, _ resource.S
 				MarkdownDescription: claudeTagModelDesc,
 				Optional:            true,
 				Validators:          []validator.String{nonEmptyStringValidator()},
+			},
+			"disable_on_destroy": schema.BoolAttribute{
+				MarkdownDescription: "Whether destroy turns Claude off in the workspace (`enabled = false`) before removing it from " +
+					"Terraform state. When `false`, destroy only removes it from state and changes nothing. Defaults to `true`.",
+				Optional: true,
+				Computed: true,
+				Default:  booldefault.StaticBool(true),
 			},
 			"created_at": schema.StringAttribute{
 				MarkdownDescription: "RFC 3339 timestamp when the workspace was set up.",
@@ -188,12 +202,31 @@ func (r *ClaudeTagSlackWorkspaceResource) Update(ctx context.Context, req resour
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 
-// Delete only forgets the workspace. Workspaces are connected and disconnected in claude.ai.
-func (r *ClaudeTagSlackWorkspaceResource) Delete(_ context.Context, _ resource.DeleteRequest, resp *resource.DeleteResponse) {
+// Delete turns Claude off unless disable_on_destroy is false. The API cannot disconnect a workspace;
+// that is done in claude.ai.
+func (r *ClaudeTagSlackWorkspaceResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
+	var state ClaudeTagSlackWorkspaceResourceModel
+	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	if state.DisableOnDestroy.IsNull() || state.DisableOnDestroy.ValueBool() {
+		if _, err := r.client.DisableClaudeTagSlackWorkspace(ctx, state.ID.ValueString()); err != nil && !client.IsNotFound(err) {
+			resp.Diagnostics.AddError("Error Turning Claude Off In Claude Tag Slack Workspace", err.Error())
+			return
+		}
+		resp.Diagnostics.AddWarning(
+			"Claude Tag Slack Workspace Disabled",
+			"Claude was turned off in the workspace (enabled = false) and anthropic_claude_tag_slack_workspace was removed from "+
+				"Terraform state. Its other settings were not changed. To disconnect the workspace, use claude.ai.",
+		)
+		return
+	}
 	resp.Diagnostics.AddWarning(
 		"Claude Tag Slack Workspace Left In Place",
 		"anthropic_claude_tag_slack_workspace was removed from Terraform state. The workspace and its settings were not changed. "+
-			"To turn Claude off, set `enabled = false`. To disconnect the workspace, use claude.ai.",
+			"To disconnect the workspace, use claude.ai.",
 	)
 }
 
@@ -204,6 +237,8 @@ func (r *ClaudeTagSlackWorkspaceResource) ImportState(ctx context.Context, req r
 		return
 	}
 	resource.ImportStatePassthroughID(ctx, path.Root("id"), req, resp)
+	// Not stored by the API: import the default so a configuration that leaves it out plans no change.
+	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("disable_on_destroy"), true)...)
 }
 
 func mapClaudeTagSlackWorkspaceResource(ws *client.ClaudeTagSlackWorkspace, m *ClaudeTagSlackWorkspaceResourceModel) {

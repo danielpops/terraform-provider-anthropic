@@ -26,8 +26,12 @@ func TestClaudeTagSlackWorkspaceResource(t *testing.T) {
 			if st.workspaceDeletes != 0 || ws == nil {
 				return fmt.Errorf("destroy must leave the workspace in place (deletes sent: %d)", st.workspaceDeletes)
 			}
+			// disable_on_destroy defaults to true: only enabled changes.
 			if ws.Settings.Enabled == nil || *ws.Settings.Enabled {
-				return fmt.Errorf("destroy must not change the workspace's settings")
+				return fmt.Errorf("destroy must turn Claude off in the workspace")
+			}
+			if ws.Settings.Instructions == nil || *ws.Settings.Instructions != "Answer in full sentences." {
+				return fmt.Errorf("destroy must leave the workspace's other settings, got instructions=%v", ws.Settings.Instructions)
 			}
 			return nil
 		},
@@ -59,12 +63,13 @@ resource "anthropic_claude_tag_slack_workspace" "main" {
 				Config: mock.providerConfig() + `
 resource "anthropic_claude_tag_slack_workspace" "main" {
   slack_workspace_id = "T00000000"
-  enabled            = false
+  enabled            = true
   instructions       = "Answer in full sentences."
 }
 `,
 				Check: resource.ComposeAggregateTestCheckFunc(
-					resource.TestCheckResourceAttr("anthropic_claude_tag_slack_workspace.main", "enabled", "false"),
+					resource.TestCheckResourceAttr("anthropic_claude_tag_slack_workspace.main", "enabled", "true"),
+					resource.TestCheckResourceAttr("anthropic_claude_tag_slack_workspace.main", "disable_on_destroy", "true"),
 					resource.TestCheckNoResourceAttr("anthropic_claude_tag_slack_workspace.main", "model"),
 					resource.TestCheckNoResourceAttr("anthropic_claude_tag_slack_workspace.main", "guest_policy"),
 					resource.TestCheckResourceAttr("anthropic_claude_tag_slack_workspace.main", "instructions", "Answer in full sentences."),
@@ -84,6 +89,39 @@ resource "anthropic_claude_tag_slack_workspace" "main" {
 				ImportState:       true,
 				ImportStateId:     "slws_test01",
 				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+func TestClaudeTagSlackWorkspaceResourceForgetOnDestroy(t *testing.T) {
+	mock := newMockAnthropicServer(t)
+
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		CheckDestroy: func(_ *terraform.State) error {
+			mock.mu.Lock()
+			defer mock.mu.Unlock()
+			st := claudeTagState(mock)
+			ws := st.workspaces["slws_test01"]
+			if st.workspaceDeletes != 0 || ws == nil {
+				return fmt.Errorf("destroy must leave the workspace in place (deletes sent: %d)", st.workspaceDeletes)
+			}
+			if ws.Settings.Enabled == nil || !*ws.Settings.Enabled {
+				return fmt.Errorf("disable_on_destroy = false must leave Claude on")
+			}
+			return nil
+		},
+		Steps: []resource.TestStep{
+			{
+				Config: mock.providerConfig() + `
+resource "anthropic_claude_tag_slack_workspace" "main" {
+  slack_workspace_id = "T00000000"
+  enabled            = true
+  disable_on_destroy = false
+}
+`,
+				Check: resource.TestCheckResourceAttr("anthropic_claude_tag_slack_workspace.main", "disable_on_destroy", "false"),
 			},
 		},
 	})
