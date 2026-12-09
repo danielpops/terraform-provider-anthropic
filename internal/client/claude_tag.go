@@ -239,6 +239,20 @@ func (c *Client) GetClaudeTagSlackWorkspace(ctx context.Context, id string, incl
 	return &ws, nil
 }
 
+// UpdateClaudeTagSlackWorkspace changes the settings a Slack workspace stores
+// (POST /v1/organizations/claude_tag/slack_workspaces/{id}). Workspaces take no reply_mode.
+func (c *Client) UpdateClaudeTagSlackWorkspace(ctx context.Context, id string, req UpdateClaudeTagSettingsRequest) (*ClaudeTagSlackWorkspace, error) {
+	p, err := Path("claude_tag", "slack_workspaces", id)
+	if err != nil {
+		return nil, err
+	}
+	var ws ClaudeTagSlackWorkspace
+	if err := c.Do(ctx, http.MethodPost, p, req, &ws, WithBeta(BetaClaudeTag)); err != nil {
+		return nil, err
+	}
+	return &ws, nil
+}
+
 // ListClaudeTagSlackWorkspaces lists set-up Slack workspaces. slackWorkspaceID (T...), when set,
 // narrows the result to that workspace.
 func (c *Client) ListClaudeTagSlackWorkspaces(ctx context.Context, slackWorkspaceID string, includeInherited bool) ([]ClaudeTagSlackWorkspace, error) {

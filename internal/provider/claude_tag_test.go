@@ -24,7 +24,9 @@ type claudeTagMockState struct {
 	nextID     int
 	// channelDeletes counts DELETE calls on a channel, which the provider must never send.
 	channelDeletes int
-	bundleUpdates  int
+	// workspaceDeletes counts DELETE calls on a workspace, which the provider must never send.
+	workspaceDeletes int
+	bundleUpdates    int
 }
 
 func claudeTagState(m *mockAnthropicServer) *claudeTagMockState {
@@ -176,6 +178,41 @@ func (st *claudeTagMockState) handleBundles(w http.ResponseWriter, r *http.Reque
 }
 
 func (st *claudeTagMockState) handleWorkspaces(w http.ResponseWriter, r *http.Request, sub []string) {
+	if len(sub) == 1 && r.Method == http.MethodDelete {
+		st.workspaceDeletes++
+		writeAPIError(w, http.StatusMethodNotAllowed, "invalid_request_error", "provider must not delete Claude Tag workspaces")
+		return
+	}
+	if len(sub) == 1 && r.Method == http.MethodPost {
+		ws, ok := st.workspaces[sub[0]]
+		if !ok {
+			writeAPIError(w, http.StatusNotFound, "not_found_error", "workspace not found")
+			return
+		}
+		var req struct {
+			Settings map[string]json.RawMessage `json:"settings"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&req)
+		if req.Settings == nil {
+			writeAPIError(w, http.StatusBadRequest, "invalid_request_error", "settings is required")
+			return
+		}
+		// Like the API, a workspace refuses a reply_mode value; null changes nothing.
+		if v, ok := req.Settings["reply_mode"]; ok && string(v) != "null" {
+			writeAPIError(w, http.StatusBadRequest, "invalid_request_error", "reply_mode is only accepted on a channel")
+			return
+		}
+		delete(req.Settings, "reply_mode")
+		updated := ws.Settings
+		if err := applySettings(&updated, req.Settings); err != nil {
+			writeAPIError(w, http.StatusBadRequest, "invalid_request_error", err.Error())
+			return
+		}
+		ws.Settings = updated
+		ws.UpdatedAt = "2026-10-03T00:00:00Z"
+		writeJSON(w, http.StatusOK, ws)
+		return
+	}
 	if r.Method != http.MethodGet {
 		writeAPIError(w, http.StatusMethodNotAllowed, "invalid_request_error", "not supported by mock")
 		return

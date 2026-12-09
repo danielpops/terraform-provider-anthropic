@@ -314,6 +314,7 @@ func (p *AnthropicProvider) Resources(_ context.Context) []func() resource.Resou
 		NewPluginInstallationSettingResource,
 		NewClaudeTagBundleTargetResource,
 		NewClaudeTagSlackChannelResource,
+		NewClaudeTagSlackWorkspaceResource,
 		NewWorkspaceRateLimitResource,
 		NewClaudeTagBundleResource,
 		NewGoogleProjectDataControlsResource,
